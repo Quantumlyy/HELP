@@ -1,0 +1,37 @@
+name: Check HELP
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job: Rust
+            tool: nextest
+            script: check.sh
+          - job: Rust to Lean
+            tool: hax
+            script: check-extraction.sh
+          - job: Lean proofs
+            tool: lean
+            script: check-lean.sh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned tools
+        run: |
+          bash scripts/install-linux-tool.sh "${{ matrix.tool }}" "$RUNNER_TEMP/help-tools"
+          echo "$RUNNER_TEMP/help-tools/bin" >> "$GITHUB_PATH"
+      - name: Run checks
+        run: bash "scripts/${{ matrix.script }}"

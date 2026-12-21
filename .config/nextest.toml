@@ -1,0 +1,18 @@
+[profile.default]
+fail-fast = false
+retries = 0
+slow-timeout = { period = "30s", terminate-after = 3 }
+
+[profile.ci]
+fail-fast = false
+flaky-result = "fail"
+
+[profile.ci.junit]
+path = "junit.xml"
+
+[profile.ci-release]
+fail-fast = false
+flaky-result = "fail"
+
+[profile.ci-release.junit]
+path = "junit.xml"
